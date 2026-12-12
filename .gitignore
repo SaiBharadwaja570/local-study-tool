@@ -1,0 +1,27 @@
+# Private local data (database and attachments)
+/data/
+
+# Python environments, bytecode, and test caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend dependencies and generated builds
+node_modules/
+/frontend/dist/
+/frontend/.vite/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Package caches, logs, and disposable verification data
+/.uv-cache/
+/.npm-cache/
+*.log
+/.check-data/
+/.clock-check/
+/.search-check/
+/.integration-check/
