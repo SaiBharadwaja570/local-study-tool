@@ -13,7 +13,7 @@ from tinydb import TinyDB
 import backup
 import daily_timers as daily
 import library
-from storage import AtomicJSON
+from storage import SQLiteStorage
 
 
 class DailyTimersTest(unittest.TestCase):
@@ -24,14 +24,14 @@ class DailyTimersTest(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         root = Path(folder.name)
-        self.path = root / "db.json"
+        self.path = root / "db.sqlite3"
         images = root / "images"
         images.mkdir()
-        db = TinyDB(self.path, storage=AtomicJSON)
+        db = TinyDB(self.path, storage=SQLiteStorage)
         self.addCleanup(db.close)
         for module, name, value in [
             (daily, "db", db), (library, "db", db), (backup, "db", db),
-            (backup, "DATA", root), (backup, "DB", self.path), (backup, "IMAGES", images),
+            (backup, "DATA", root), (backup, "IMAGES", images),
         ]:
             mock = patch.object(module, name, value)
             mock.start()

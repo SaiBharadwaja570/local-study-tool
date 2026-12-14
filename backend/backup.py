@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from daily_timers import DailyDay, Defaults
 from media import FILENAME, MAX_IMAGE, image_format, references
 from models import Command, DiaryEntry, Folder, Note, Timer, Todo
-from storage import DATA, DB, IMAGES, LOCK, db
+from storage import DATA, IMAGES, LOCK, db
 
 router = APIRouter()
 MODELS = {"notes": Note, "folders": Folder, "todos": Todo, "timers": Timer, "commands": Command, "diary": DiaryEntry, "daily_days": DailyDay, "daily_defaults": Defaults}
@@ -28,10 +28,7 @@ def export_backup() -> StreamingResponse:
     buffer = SpooledTemporaryFile(max_size=8 * 1024 * 1024, dir=DATA)
     try:
         with LOCK, ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
-            if DB.exists():
-                archive.write(DB, "db.json")
-            else:
-                archive.writestr("db.json", b"{}")
+            archive.writestr("db.json", json.dumps(db.storage.read() or {}, ensure_ascii=False))
             archive.writestr("images/", b"")
             for path in IMAGES.iterdir():
                 if path.is_file() and FILENAME.fullmatch(path.name):

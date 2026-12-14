@@ -284,6 +284,7 @@ kbd { background: var(--surface); border: 1px solid var(--line); padding: 1px 6p
 .daily-page [data-section="1"] { background: #6584cc; }
 .daily-page [data-section="2"] { background: #cc9450; }
 .daily-page [data-section="3"] { background: #a26eb1; }
+.daily-page [data-section="4"] { background: #567e91; }
 .daily-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; font-size: .8125rem; color: var(--muted); }
 .daily-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .daily-legend i { width: 9px; height: 9px; border-radius: 2px; }

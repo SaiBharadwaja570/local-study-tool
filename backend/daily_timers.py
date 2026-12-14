@@ -11,7 +11,7 @@ from library import Record, records, save
 from storage import LOCK, db
 
 router = APIRouter(prefix="/daily-timers")
-Section = Literal["DSA", "Project", "Study a Concept", "Interview Prep"]
+Section = Literal["DSA", "Project", "Study a Concept", "Interview Prep", "Extra"]
 CHECKPOINT = 15
 RECOVERY_GAP = 120
 
@@ -20,6 +20,7 @@ class Template(BaseModel):
     section: Section
     name: str = Field(min_length=1, max_length=120, pattern=r"\S")
     heading: str = Field(default="", max_length=160)
+    extra: str = Field(default="", max_length=1000)
     target: int = Field(ge=1, le=86400)
 
 

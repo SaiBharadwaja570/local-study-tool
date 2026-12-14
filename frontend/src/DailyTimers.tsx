@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { Button } from './ui/button'
 
-const sections = ['DSA', 'Project', 'Study a Concept', 'Interview Prep'] as const
+const sections = ['DSA', 'Project', 'Study a Concept', 'Interview Prep', 'Extra'] as const
 type Section = typeof sections[number]
-type Template = {section:Section; name:string; heading:string; target:number}
+type Template = {section:Section; name:string; heading:string; extra?:string; target:number}
 type Clock = Template & {id:string; elapsed:number; started:number|null; checkpoint:number|null; finished:boolean; alarmed:boolean; gap:number}
 type Day = {day:string; timers:Clock[]}
 type Sync = {days:Day[]; alarms:string[]; now:number}
@@ -275,7 +275,7 @@ export function DailyTimers({hidden}: {hidden:boolean}) {
           {(defaults || selected === today || days[selected]) && <Button disabled={disabled} onClick={() => setDraft({value:{section,name:'',heading:'',target:2700}})}><Plus/> Add timer</Button>}
         </div>
         {defaults ? defaults.map((item,index) => item.section === section && <article className="item-card daily-row" key={index}>
-          <div><strong>{item.name}</strong>{item.heading && <p>{item.heading}</p>}<small>{duration(item.target)} target</small></div>
+          <div><strong>{item.name}</strong>{item.heading && <p>{item.heading}</p>}{item.extra && <p className="whitespace-pre-wrap">Extra: {item.extra}</p>}<small>{duration(item.target)} target</small></div>
           <div><Button disabled={disabled} onClick={() => setDraft({value:item,index})}>Edit</Button><Button disabled={disabled} onClick={() => void run(async () => {
             setDefaults((await api<{templates:Template[]}>('/daily-timers/defaults','PUT',{templates:defaults.filter((_,i) => i !== index)})).templates)
           })}>Remove</Button></div>
@@ -283,7 +283,7 @@ export function DailyTimers({hidden}: {hidden:boolean}) {
           const actual = elapsed(timer,now)
           const running = timer.started !== null
           return <article key={timer.id} className="item-card daily-row" data-running={running}>
-            <div><strong>{timer.heading || timer.name}</strong>{timer.heading && <p>{timer.name}</p>}
+            <div><strong>{timer.heading || timer.name}</strong>{timer.heading && <p>{timer.name}</p>}{timer.extra && <p className="whitespace-pre-wrap">Extra: {timer.extra}</p>}
               <small>{status(timer, actual, selected < today)}{timer.finished && actual < timer.target ? ' · Finished early' : ''} · {duration(timer.target)} target</small></div>
             <div className="daily-time"><b>{duration(actual)}</b>{actual > timer.target && <small>+{duration(actual-timer.target)} overtime</small>}</div>
             <div className="daily-controls">
@@ -301,7 +301,7 @@ export function DailyTimers({hidden}: {hidden:boolean}) {
         const fields = new FormData(event.currentTarget)
         const target = Number(fields.get('minutes'))*60 + Number(fields.get('seconds'))
         if (target < 1 || target > 86400) {setError('Enter a duration between one second and 24 hours.'); return}
-        saveDraft({section:draft.value.section,name:String(fields.get('name')).trim(),heading:String(fields.get('heading')).trim(),target})
+        saveDraft({section:draft.value.section,name:String(fields.get('name')).trim(),heading:String(fields.get('heading')).trim(),extra:draft.value.extra,target})
       }}>
         <h2>{draft.id || draft.index !== undefined ? 'Edit timer' : 'Add timer'}</h2>
         {error && <p className="command-error" role="alert">{error}</p>}

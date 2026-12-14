@@ -42,13 +42,15 @@ Open **Daily Timers** in the top bar. Each day gets its own timer list. **Defaul
 
 Daily Timers save a checkpoint every 15 seconds while a page is managing them. After a gap over two minutes on reopening, choose whether to add the gap. An open background tab keeps its clock even when its callbacks are throttled. Enable sound if the browser blocks the completion bell. Daily Timer records and defaults are included in ZIP backups.
 
+On first startup, Margin imports an existing `data/db.json` into `data/db.sqlite3` and keeps the original JSON file. ZIP backups use the same portable JSON format as before.
+
 ## Architecture
 
 ```text
 backend/
   main.py          FastAPI app and loopback request policy
   models.py        Pydantic request models
-  storage.py       Atomic JSON storage adapter for TinyDB
+  storage.py       SQLite storage adapter for TinyDB
   library.py       Folder and note CRUD
   media.py         Image upload, serving, and cleanup
   clocks.py        Tasks, timers, and study history
@@ -75,7 +77,7 @@ frontend/
     ui/button.tsx  Local button primitive
     style.css      Tailwind and workspace styles
 data/              Created on launch
-  db.json          Created on first write
+  db.sqlite3       Local SQLite database
   images/
 dev.mjs            Both-server launcher
 ```
@@ -103,7 +105,7 @@ dev.mjs            Both-server launcher
 | --- | --- |
 | FastAPI | Typed local HTTP routes and Pydantic request validation |
 | uvicorn | Run the ASGI server |
-| TinyDB | Persist records in a single JSON file |
+| TinyDB | Document API backed by SQLite |
 | python-multipart | Parse image and ZIP uploads |
 | Pillow | Validate the actual encoding of uploaded images |
 | React | Manage workspace state and components |
